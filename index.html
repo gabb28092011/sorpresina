@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- Meta tag per aggiungerla alla schermata Home su iPhone come app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Missione 2903">
+  <meta name="theme-color" content="#0b1526">
+  
+  <!-- Icona App generata via SVG (un mattoncino azzurro) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230b1526' rx='40'/%3E%3Crect x='35' y='65' width='110' height='70' rx='10' fill='%2388d4f2'/%3E%3Crect x='50' y='48' width='25' height='18' rx='4' fill='%23a6e1fa'/%3E%3Crect x='105' y='48' width='25' height='18' rx='4' fill='%23a6e1fa'/%3E%3C/svg%3E">
+
+  <title>Missione 2903 • Set per Maria Francesca</title>
+
+  <!-- Unica dipendenza esterna: Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #0b1526;
+      --bg-mid: #102542;
+      --ice-light: #bae6fd;
+      --ice-main: #7dd3fc;
+      --ice-glow: rgba(125, 211, 252, 0.35);
+      --aurora-mint: #5eead4;
+      --card-bg: rgba(16, 37, 66, 0.72);
+      --card-border: rgba(186, 230, 253, 0.25);
+      --text-main: #f0f9ff;
+      --text-muted: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Sfondo Aurora Boreale animato a 60fps */
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #173359 0%, #0b1526 70%);
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      will-change: transform;
+      animation: drift 14s infinite alternate ease-in-out;
+    }
+
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--ice-main);
+      top: -80px;
+      left: -60px;
+    }
+
+    .blob-2 {
+      width: 300px;
+      height: 300px;
+      background: var(--aurora-mint);
+      bottom: 10%;
+      right: -80px;
+      animation-duration: 18s;
+      animation-delay: -4s;
+    }
+
+    .blob-3 {
+      width: 260px;
+      height: 260px;
+      background: #60a5fa;
+      top: 40%;
+      left: 30%;
+      opacity: 0.25;
+      animation-duration: 16s;
+      animation-delay: -2s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 50px) scale(1.18); }
+    }
+
+    /* SCHERMATA BLOCCO AUDIO OBBLIGATORIO */
+    .audio-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(11, 21, 38, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .audio-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .big-play-btn {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      color: #0b1526;
+      font-size: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 20px 0 14px 0;
+      box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.6);
+      animation: pulse-ring 2s infinite;
+      padding-left: 6px;
+    }
+
+    .big-play-btn:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55); }
+      70% { box-shadow: 0 0 0 22px rgba(125, 211, 252, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0); }
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    h1, h2, h3, .lego-font {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    .set-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(125, 211, 252, 0.16);
+      border: 1px solid var(--card-border);
+      color: var(--ice-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lego-studs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stud {
+      width: 18px;
+      height: 8px;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, var(--ice-light), var(--ice-main));
+      opacity: 0.85;
+      box-shadow: inset 0 2px 2px rgba(255,255,255,0.6);
+    }
+
+    .phase {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phase.active {
+      display: block;
+    }
+
+    .phase.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 16px;
+      font-size: 20px;
+      font-family: 'Fredoka', sans-serif;
+      text-align: center;
+      letter-spacing: 3px;
+      color: var(--text-main);
+      background: rgba(11, 21, 38, 0.75);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      outline: none;
+      margin: 14px 0;
+      user-select: text;
+      transition: border-color 0.25s;
+    }
+
+    .date-input:focus {
+      border-color: var(--ice-main);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      color: #0b1526;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 21, 38, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .music-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .music-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ice-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-artist {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ice-main);
+      color: #0b1526;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .play-btn:active {
+      transform: scale(0.92);
+    }
+
+    .timeline-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .timeline-item.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step-number {
+      display: inline-block;
+      background: var(--ice-main);
+      color: #0b1526;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .photo-slot {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background: rgba(11, 21, 38, 0.6);
+      border: 2px dashed rgba(186, 230, 253, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .photo-fallback {
+      display: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    /* NUOVO MINI-GIOCO INTERATTIVO LEGO DRAG & DROP + TAP */
+    .baseplate {
+      background: rgba(11, 21, 38, 0.72);
+      border: 2px solid rgba(186, 230, 253, 0.28);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .drop-slot {
+      position: relative;
+      height: 58px;
+      border-radius: 12px;
+      border: 2px dashed rgba(186, 230, 253, 0.35);
+      background: rgba(16, 37, 66, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+    .drop-slot.highlight {
+      border-color: var(--aurora-mint);
+      background: rgba(94, 234, 212, 0.14);
+      transform: scale(1.02);
+    }
+
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: transparent;
+      padding: 0;
+      background: transparent;
+    }
+
+    .slot-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+    }
+
+    .slot-studs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .slot-stud {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(186, 230, 253, 0.16);
+      border: 1px solid rgba(186, 230, 253, 0.3);
+    }
+
+    .brick-tray {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      min-height: 132px;
+      align-content: start;
+    }
+
+    .lego-brick {
+      position: relative;
+      width: 100%;
+      height: 56px;
+      border-radius: 12px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0b1526;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .lego-brick::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 14px;
+      right: 14px;
+      height: 6px;
+      background-image: radial-gradient(circle at 10px 6px, rgba(255,255,255,0.65) 0 4px, transparent 5px);
+      background-size: 20px 6px;
+      background-repeat: repeat-x;
+      pointer-events: none;
+    }
+
+    .brick-c0 { background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%); }
+    .brick-c1 { background: linear-gradient(135deg, #99f6e4 0%, #2dd4bf 100%); }
+    .brick-c2 { background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 100%); }
+    .brick-c3 { background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); }
+
+    .lego-brick.selected-tap {
+      outline: 3px solid #ffffff;
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .lego-brick.dragging {
+      position: fixed;
+      z-index: 10000;
+      width: 170px;
+      pointer-events: none;
+      transform: scale(1.08) rotate(-2deg);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      transition: none;
+    }
+
+    .lego-brick.snapped {
+      cursor: default;
+      animation: snapPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes snapPop {
+      0% { transform: scale(1.12); }
+      60% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeSlot {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .drop-slot.wrong-shake {
+      animation: shakeSlot 0.3s ease;
+      border-color: #f87171;
+    }
+
+    /* Finale */
+    .final-message {
+      line-height: 1.65;
+      font-size: 15px;
+      color: #e0f2fe;
+      white-space: pre-line;
+    }
+
+    .surprise-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(94, 234, 212, 0.18), rgba(125, 211, 252, 0.18));
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sfondo Aurora Boreale -->
+  <div class="aurora-bg">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <!-- Audio già collegato: ti basta mettere un file chiamato "canzone.mp3" nella stessa cartella -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="canzone.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- SCHERMATA OBBLIGATORIA: FINCHÉ NON CLICCA PLAY NON PUÒ FARE NIENT'ALTRO -->
+  <div id="audioGate" class="audio-gate">
+    <div class="gate-card">
+      <div class="lego-studs" style="justify-content: center;">
+        <div class="stud"></div><div class="stud"></div><div class="stud"></div><div class="stud"></div>
+      </div>
+      <div class="set-badge">Missione 2903 • Audio Obbligatorio</div>
+      <h2 style="font-size: 24px; margin: 8px 0;">Alza il volume</h2>
+      <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin: 0;">
+        Per iniziare l'esperienza devi prima far partire la nostra canzone. Premi <strong>Play</strong> per sbloccare tutto.
+      </p>
+      <button id="gatePlayBtn" class="big-play-btn" aria-label="Avvia la canzone">▶</button>
+      <div style="font-size: 12px; color: var(--ice-light); font-weight: 600;">
+        Colonna Sonora • 2903
+      </div>
+      <div class="error-msg" id="gateError"></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- FASE 1: PASSAPORTO / ACCESSO -->
+    <section id="phase-1" class="phase active visible">
+      <div class="card" style="margin-top: 32px; text-align: center;">
+        <div class="lego-studs" style="justify-content: center;">
+          <div class="stud"></div>
+          <div class="stud"></div>
+          <div class="stud"></div>
+          <div class="stud"></div>
+        </div>
+        <div class="set-badge">Missione 2903 • Edizione Speciale</div>
+        <h1 style="font-size: 26px; margin: 8px 0;">Ciao Maria Francesca</h1>
+        <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+          Questo è il manuale di montaggio di un set che non trovi in negozio. Per sbloccare le istruzioni, inserisci il codice della nostra data (formato GG/MM/AAAA).
+        </p>
+
+        <input type="text" id="dateInput" class="date-input" placeholder="GG/MM/AAAA" inputmode="numeric" maxlength="10">
+        <button class="btn" id="unlockBtn">Sblocca il set</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </section>
+
+    <!-- FASE 2: PLAYLIST + TIMELINE A MATTONCINI -->
+    <section id="phase-2" class="phase">
+      
+      <!-- Barra Musicale -->
+      <div class="music-bar">
+        <button class="play-btn" id="playToggle" aria-label="Play o Pausa">❚❚</button>
+        <div class="music-info">
+          <div class="music-title">Colonna Sonora • 2903</div>
+          <div class="music-artist">Rocco Hunt</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div class="set-badge">Istruzioni di montaggio</div>
+        <h2 style="font-size: 24px; margin: 4px 0;">I nostri pezzi</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Scorri verso il basso per incastrare i ricordi</p>
+      </div>
+
+      <!-- Tappa 1: Prima foto -->
+      <div class="card timeline-item">
+        <div class="lego-studs"><div class="stud"></div><div class="stud"></div></div>
+        <div class="step-number">PEZZO 01 • LA PRIMA FOTO</div>
+        <h3 style="margin: 0 0 8px 0; font-size: 19px;">Il nostro primo scatto</h3>
+        <div class="photo-slot">
+          <img src="foto1.jpg" alt="La nostra prima foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="photo-fallback">Aggiungi nella cartella un file chiamato<br><strong>foto1.jpg</strong></span>
+        </div>
+        <p style="font-size: 14px; line-height: 1.55; margin: 0; color: #e0f2fe;">
+          Non è esattamente del 29/03, ma è il primo scatto che abbiamo insieme: il primo vero mattoncino di tutto quello che stiamo costruendo.
+        </p>
+      </div>
+
+      <!-- Tappa 2: Primo regalo -->
+      <div class="card timeline-item">
+        <div class="lego-studs"><div class="stud"></div><div class="stud"></div></div>
+        <div class="step-number">PEZZO 02 • PRIMO REGALO</div>
+        <h3 style="margin: 0 0 8px 0; font-size: 19px;">Il primo regalo che ti ho fatto</h3>
+        <div class="photo-slot">
+          <img src="foto2.jpg" alt="Il primo regalo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="photo-fallback">Aggiungi nella cartella un file chiamato<br><strong>foto2.jpg</strong></span>
+        </div>
+        <p style="font-size: 14px; line-height: 1.55; margin: 0; color: #e0f2fe;">
+          Un piccolo pezzo in più per la collezione: un modo per ricordarti che anche i dettagli più semplici, quando sono pensati per te, valgono il doppio.
+        </p>
+      </div>
+
+      <!-- Tappa 3: Ultima foto -->
+      <div class="card timeline-item">
+        <div class="lego-studs"><div class="stud"></div><div class="stud"></div></div>
+        <div class="step-number">PEZZO 03 • OGGI</div>
+        <h3 style="margin: 0 0 8px 0; font-size: 19px;">La nostra ultima foto</h3>
+        <div class="photo-slot">
+          <img src="foto3.jpg" alt="La nostra ultima foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="photo-fallback">Aggiungi nella cartella un file chiamato<br><strong>foto3.jpg</strong></span>
+        </div>
+        <p style="font-size: 14px; line-height: 1.55; margin: 0; color: #e0f2fe;">
+          L'ultimo scatto che abbiamo, ma solo per ora. Perché il bello di questa storia è che possiamo continuare ad aggiungere nuovi pezzi giorno dopo giorno, tra musica, risate e mattoncini.
+        </p>
+      </div>
+
+      <button class="btn" id="goToGameBtn" style="margin-bottom: 16px;">Vai al pezzo finale (Mini-gioco)</button>
+    </section>
+
+    <!-- FASE 3: VERO MINI-GIOCO INTERATTIVO LEGO -->
+    <section id="phase-3" class="phase">
+      <div class="card" style="text-align: center; margin-top: 20px;">
+        <div class="lego-studs" style="justify-content: center;">
+          <div class="stud"></div><div class="stud"></div><div class="stud"></div>
+        </div>
+        <div class="set-badge">Step Finale • Costruisci il set</div>
+        <h2 style="font-size: 23px; margin: 6px 0;">Incastra i mattoncini</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;">
+          <strong>Trascina</strong> (o tocca) ogni mattoncino nella sua base giusta per completare la costruzione e sbloccare il finale.
+        </p>
+
+        <!-- Basetta di costruzione con 4 slot -->
+        <div class="baseplate" id="baseplate">
+          <div class="drop-slot" data-accept="0">
+            <span class="slot-label">1. La nostra data</span>
+            <div class="slot-studs"><span class="slot-stud"></span><span class="slot-stud"></span><span class="slot-stud"></span></div>
+          </div>
+          <div class="drop-slot" data-accept="1">
+            <span class="slot-label">2. L'atmosfera</span>
+            <div class="slot-studs"><span class="slot-stud"></span><span class="slot-stud"></span><span class="slot-stud"></span></div>
+          </div>
+          <div class="drop-slot" data-accept="2">
+            <span class="slot-label">3. Colonna sonora</span>
+            <div class="slot-studs"><span class="slot-stud"></span><span class="slot-stud"></span><span class="slot-stud"></span></div>
+          </div>
+          <div class="drop-slot" data-accept="3">
+            <span class="slot-label">4. La passione</span>
+            <div class="slot-studs"><span class="slot-stud"></span><span class="slot-stud"></span><span class="slot-stud"></span></div>
+          </div>
+        </div>
+
+        <!-- Vassoio dei mattoncini mescolati -->
+        <div class="brick-tray" id="brickTray">
+          <div class="lego-brick brick-c2" data-id="2">
+            <span>🎧</span> Rocco Hunt
+          </div>
+          <div class="lego-brick brick-c0" data-id="0">
+            <span>📅</span> 29/03/2026
+          </div>
+          <div class="lego-brick brick-c3" data-id="3">
+            <span>🧱</span> Lego
+          </div>
+          <div class="lego-brick brick-c1" data-id="1">
+            <span>🌌</span> Aurora Boreale
+          </div>
+        </div>
+
+        <div class="error-msg" id="gameError"></div>
+      </div>
+    </section>
+
+    <!-- FASE 4: FINALE A SORPRESA -->
+    <section id="phase-4" class="phase">
+      <div class="card" style="margin-top: 20px;">
+        <div class="lego-studs" style="justify-content: center;">
+          <div class="stud"></div><div class="stud"></div><div class="stud"></div><div class="stud"></div>
+        </div>
+        <div style="text-align: center;">
+          <div class="set-badge">Set Completato 100%</div>
+          <h2 style="font-size: 26px; margin: 6px 0 14px 0;">Per te, Maria Francesca</h2>
+        </div>
+
+        <p class="final-message">
+Non serviva un'occasione speciale sul calendario per farti questa sorpresa: con te anche una giornata normale riesce a prendere i colori di un'aurora boreale.
+
+Dal 29/03/2026 abbiamo iniziato a incastrare un pezzo dopo l'altro, tra un po' di musica a palla e qualche risata. E prometto ufficialmente che non ti ruberò mai i pezzi dei tuoi Lego (forse).
+        </p>
+
+        <div class="surprise-box">
+          <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--aurora-mint); font-weight: 700; margin-bottom: 6px;">
+            Set da continuare insieme
+          </div>
+          <div class="lego-font" style="font-size: 18px; color: var(--text-main);">
+            Prossimo pezzo: tutto quello che dobbiamo ancora vivere 💙
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const audio = document.getElementById('bgMusic');
+    const audioGate = document.getElementById('audioGate');
+    const gatePlayBtn = document.getElementById('gatePlayBtn');
+    const gateError = document.getElementById('gateError');
+    const playToggle = document.getElementById('playToggle');
+    let isPlaying = false;
+
+    // Sblocco obbligatorio: l'app si apre solo dopo che parte la canzone
+    gatePlayBtn.addEventListener('click', () => {
+      audio.play().then(() => {
+        isPlaying = true;
+        playToggle.textContent = '❚❚';
+        gateError.textContent = '';
+        audioGate.classList.add('hidden');
+      }).catch(() => {
+        gateError.textContent = 'Assicurati che il file "canzone.mp3" sia nella stessa cartella di index.html!';
+      });
+    });
+
+    function switchPhase(fromId, toId) {
+      const fromEl = document.getElementById(fromId);
+      const toEl = document.getElementById(toId);
+      fromEl.classList.remove('visible');
+      setTimeout(() => {
+        fromEl.classList.remove('active');
+        toEl.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            toEl.classList.add('visible');
+            if (toId === 'phase-2') observeTimeline();
+          });
+        });
+      }, 400);
+    }
+
+    const dateInput = document.getElementById('dateInput');
+    dateInput.addEventListener('input', (e) => {
+      let val = e.target.value.replace(/\D/g, '');
+      if (val.length > 2) val = val.slice(0, 2) + '/' + val.slice(2);
+      if (val.length > 5) val = val.slice(0, 5) + '/' + val.slice(5, 9);
+      e.target.value = val;
+    });
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const val = dateInput.value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      if (val === '29/03/2026' || val === '29032026') {
+        errorMsg.textContent = '';
+        switchPhase('phase-1', 'phase-2');
+      } else {
+        errorMsg.textContent = 'Codice errato! Suggerimento: la nostra data (29/03/2026).';
+      }
+    });
+
+    function observeTimeline() {
+      const items = document.querySelectorAll('.timeline-item');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+          }
+        });
+      }, { threshold: 0.15 });
+      items.forEach(item => observer.observe(item));
+    }
+
+    playToggle.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        playToggle.textContent = '▶';
+        isPlaying = false;
+      } else {
+        audio.play().then(() => {
+          playToggle.textContent = '❚❚';
+          isPlaying = true;
+        }).catch(() => {});
+      }
+    });
+
+    document.getElementById('goToGameBtn').addEventListener('click', () => {
+      switchPhase('phase-2', 'phase-3');
+    });
+
+    // LOGICA VERO GIOCO LEGO (Drag & Drop touch/mouse + Tap per iPhone)
+    const bricks = document.querySelectorAll('.lego-brick');
+    const slots = document.querySelectorAll('.drop-slot');
+    const gameError = document.getElementById('gameError');
+    let snappedCount = 0;
+    let selectedBrick = null;
+    let activeDrag = null;
+    let startX = 0, startY = 0, hasMoved = false;
+
+    function trySnap(brick, slot) {
+      if (!slot || slot.classList.contains('filled')) return false;
+      const brickId = brick.getAttribute('data-id');
+      const slotAccept = slot.getAttribute('data-accept');
+
+      if (brickId === slotAccept) {
+        slot.innerHTML = '';
+        slot.classList.add('filled');
+        brick.classList.remove('selected-tap', 'dragging');
+        brick.style.left = '';
+        brick.style.top = '';
+        brick.classList.add('snapped');
+        slot.appendChild(brick);
+        gameError.textContent = '';
+        selectedBrick = null;
+        snappedCount++;
+
+        if (snappedCount === 4) {
+          setTimeout(() => {
+            switchPhase('phase-3', 'phase-4');
+          }, 700);
+        }
+        return true;
+      } else {
+        slot.classList.add('wrong-shake');
+        gameError.textContent = 'Non si incastra qui! Prova in un altro posto.';
+        setTimeout(() => slot.classList.remove('wrong-shake'), 350);
+        return false;
+      }
+    }
+
+    bricks.forEach(brick => {
+      brick.addEventListener('pointerdown', (e) => {
+        if (brick.classList.contains('snapped')) return;
+        activeDrag = brick;
+        startX = e.clientX;
+        startY = e.clientY;
+        hasMoved = false;
+        brick.setPointerCapture(e.pointerId);
+      });
+
+      brick.addEventListener('pointermove', (e) => {
+        if (activeDrag !== brick) return;
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (dx > 6 || dy > 6) hasMoved = true;
+        if (!hasMoved) return;
+
+        brick.classList.add('dragging');
+        brick.style.left = (e.clientX - brick.offsetWidth / 2) + 'px';
+        brick.style.top = (e.clientY - brick.offsetHeight / 2) + 'px';
+
+        slots.forEach(slot => {
+          const r = slot.getBoundingClientRect();
+          const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          slot.classList.toggle('highlight', inside && !slot.classList.contains('filled'));
+        });
+      });
+
+      brick.addEventListener('pointerup', (e) => {
+        if (activeDrag !== brick) return;
+        activeDrag = null;
+        brick.releasePointerCapture(e.pointerId);
+
+        let matchedSlot = null;
+        slots.forEach(slot => {
+          const r = slot.getBoundingClientRect();
+          const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          if (inside) matchedSlot = slot;
+          slot.classList.remove('highlight');
+        });
+
+        if (hasMoved) {
+          brick.classList.remove('dragging');
+          brick.style.left = '';
+          brick.style.top = '';
+          if (matchedSlot) {
+            trySnap(brick, matchedSlot);
+          }
+        } else {
+          // Modalità tap alternativa: tocca un mattoncino, poi tocca lo slot
+          bricks.forEach(b => b.classList.remove('selected-tap'));
+          brick.classList.add('selected-tap');
+          selectedBrick = brick;
+          gameError.textContent = 'Ora tocca la base giusta dove incastrarlo!';
+        }
+      });
+    });
+
+    slots.forEach(slot => {
+      slot.addEventListener('click', () => {
+        if (selectedBrick && !slot.classList.contains('filled')) {
+          trySnap(selectedBrick, slot);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
